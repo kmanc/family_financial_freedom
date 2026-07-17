@@ -1,0 +1,23 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: family-financial-freedom-app:latest
+    restart: unless-stopped
+    ports:
+      - "${APP_HOST_PORT:-3000}:3000"
+    environment:
+      PORT: "3000"
+      HOST: "0.0.0.0"
+      DB_PATH: /app/data/app.db
+      # Session cookie requires HTTPS by default. Leave this unset (secure)
+      # once your reverse proxy terminates TLS for the internal hostname.
+      # Only set to "false" if you're intentionally serving this over plain
+      # HTTP on your LAN — note that also means login credentials travel
+      # in cleartext, which TLS on the reverse proxy fixes at the source.
+      COOKIE_SECURE: "true"
+    volumes:
+      - app_data:/app/data
+volumes:
+  app_data:

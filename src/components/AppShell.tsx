@@ -1,10 +1,10 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { getSnapshot, importSnapshot } from "@/lib/finance.functions";
+import { logout, changePassword as changePasswordFn } from "@/lib/auth.functions";
 import { toast } from "sonner";
 import { useRef, useState } from "react";
 import {
@@ -45,6 +45,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const fetchSnap = useServerFn(getSnapshot);
   const importFn = useServerFn(importSnapshot);
+  const logoutFn = useServerFn(logout);
+  const changePasswordServerFn = useServerFn(changePasswordFn);
   const fileRef = useRef<HTMLInputElement>(null);
   const [pwdOpen, setPwdOpen] = useState(false);
   const [pwd, setPwd] = useState("");
@@ -54,7 +56,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   async function signOut() {
     await qc.cancelQueries();
     qc.clear();
-    await supabase.auth.signOut();
+    await logoutFn();
     navigate({ to: "/auth", replace: true });
   }
 
@@ -120,8 +122,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
     setPwdBusy(true);
     try {
-      const { error } = await supabase.auth.updateUser({ password: pwd });
-      if (error) throw error;
+      await changePasswordServerFn({ data: { password: pwd } });
       toast.success("Password updated");
       setPwd("");
       setPwd2("");
