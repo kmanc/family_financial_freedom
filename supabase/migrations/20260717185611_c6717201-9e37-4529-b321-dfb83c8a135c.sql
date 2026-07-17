@@ -1,0 +1,2 @@
+ALTER TABLE public.people ADD COLUMN IF NOT EXISTS gross_income_cents_yearly bigint NOT NULL DEFAULT 0;
+UPDATE public.people SET gross_income_cents_yearly = gross_income_cents_monthly * 12 WHERE gross_income_cents_yearly = 0 AND gross_income_cents_monthly > 0;
