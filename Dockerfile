@@ -11,7 +11,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN bun --bun vite build
 
-FROM oven/bun:latest-slim AS runtime
+FROM oven/bun:latest AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app/.output ./.output
