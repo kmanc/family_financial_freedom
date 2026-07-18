@@ -14,13 +14,13 @@ export function MoneyInput({
   cadence,
   onChange,
   single = false,
-  yearlyNote = null,
+  showLabels = false,
 }: {
   cents: number;
   cadence: "monthly" | "yearly";
   onChange: (next: { cents: number; cadence: "monthly" | "yearly" }) => void;
   single?: boolean;
-  yearlyNote?: string | null;
+  showLabels?: boolean;
 }) {
   const monthlyCents = cadence === "monthly" ? cents : Math.round(cents / 12);
   const yearlyCents = cadence === "yearly" ? cents : cents * 12;
@@ -47,22 +47,25 @@ export function MoneyInput({
   }
 
   return (
-    <div className="flex gap-2 w-full min-w-0">
-      <Input
-        inputMode="decimal"
-        value={m}
-        onChange={(e) => setM(formatWithCommas(e.target.value))}
-        onBlur={() =>
-          onChange({ cents: centsFromDollars(parseNumberString(m)), cadence: "monthly" })
-        }
-        placeholder="Monthly"
-        className="text-right h-11 text-base w-full min-w-0"
-      />
-      <div className="relative w-full min-w-0">
-        {yearlyNote && (
-          <span className="absolute -top-3 right-1 text-[10px] leading-none text-destructive font-medium pointer-events-none">
-            {yearlyNote}
-          </span>
+    <div className="flex gap-2 shrink-0">
+      <div className="w-24 shrink-0">
+        {showLabels && (
+          <span className="block text-xs text-muted-foreground mb-1">Monthly</span>
+        )}
+        <Input
+          inputMode="decimal"
+          value={m}
+          onChange={(e) => setM(formatWithCommas(e.target.value))}
+          onBlur={() =>
+            onChange({ cents: centsFromDollars(parseNumberString(m)), cadence: "monthly" })
+          }
+          placeholder="Monthly"
+          className="text-right h-11 text-base w-24"
+        />
+      </div>
+      <div className="w-24 shrink-0">
+        {showLabels && (
+          <span className="block text-xs text-muted-foreground mb-1">Yearly</span>
         )}
         <Input
           inputMode="decimal"
@@ -72,7 +75,7 @@ export function MoneyInput({
             onChange({ cents: centsFromDollars(parseNumberString(y)), cadence: "yearly" })
           }
           placeholder="Yearly"
-          className="text-right h-11 text-base w-full min-w-0"
+          className="text-right h-11 text-base w-24"
         />
       </div>
     </div>

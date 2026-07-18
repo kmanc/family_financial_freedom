@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { MoneyInput } from "./MoneyInput";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -24,14 +25,14 @@ export function LineItemsTable({
   items,
   namePlaceholder = "Name",
   emptyText = "No items yet.",
-  getRowNote,
+  include401kToggle = false,
 }: {
   category: string;
   personId: string | null;
   items: LineItem[];
   namePlaceholder?: string;
   emptyText?: string;
-  getRowNote?: (item: LineItem) => string | null;
+  include401kToggle?: boolean;
 }) {
   const qc = useQueryClient();
   const add = useServerFn(addLineItem);
@@ -62,10 +63,18 @@ export function LineItemsTable({
     <div className="rounded-md border overflow-hidden w-full min-w-0">
       <div className="divide-y">
         <div className="px-3 py-2 flex gap-2 items-center bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground min-w-0">
-          <div className="w-32 shrink-0">Name</div>
-          <div className="flex-1 flex gap-2 min-w-0">
-            <div className="flex-1 text-right pr-2">Monthly</div>
-            <div className="flex-1 text-right pr-2">Yearly</div>
+          {include401kToggle && (
+            <div
+              className="w-8 shrink-0 text-center"
+              title="Include this row's amount in 401(k) / RIPC eligible wages"
+            >
+              401k
+            </div>
+          )}
+          <div className="flex-1 min-w-0">Name</div>
+          <div className="flex gap-2 shrink-0">
+            <div className="w-24 text-right pr-2">Monthly</div>
+            <div className="w-24 text-right pr-2">Yearly</div>
           </div>
           <div className="w-8 shrink-0" />
         </div>
@@ -82,16 +91,17 @@ export function LineItemsTable({
               item={it}
               onSave={(v) => updM.mutate({ data: v })}
               onDelete={() => delM.mutate(it.id)}
-              yearlyNote={getRowNote?.(it) ?? null}
+              include401kToggle={include401kToggle}
             />
           </div>
         ))}
         <div className="px-3 py-3 flex gap-2 items-center bg-muted/20 min-w-0">
+          {include401kToggle && <div className="w-8 shrink-0" />}
           <Input
             placeholder={namePlaceholder}
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            className="w-32 shrink-0"
+            className="flex-1 min-w-0"
           />
           <Button
             size="sm"
@@ -113,30 +123,43 @@ function LineRow({
   item,
   onSave,
   onDelete,
-  yearlyNote,
+  include401kToggle = false,
 }: {
   item: LineItem;
-  onSave: (v: { id: string; name?: string; amount_cents?: number; cadence?: "monthly" | "yearly" }) => void;
+  onSave: (v: {
+    id: string;
+    name?: string;
+    amount_cents?: number;
+    cadence?: "monthly" | "yearly";
+    meta?: Record<string, unknown>;
+  }) => void;
   onDelete: () => void;
-  yearlyNote?: string | null;
+  include401kToggle?: boolean;
 }) {
   const [name, setName] = useState(item.name);
+  const meta = (item.meta as Record<string, unknown> | null) ?? {};
+  const count401k = meta.count401k === true;
   return (
     <div className="px-3 py-3 flex gap-2 items-center min-w-0">
+      {include401kToggle && (
+        <div className="w-8 shrink-0 flex justify-center" title="Include in 401(k) / RIPC eligible wages">
+          <Checkbox
+            checked={count401k}
+            onCheckedChange={(checked) => onSave({ id: item.id, meta: { ...meta, count401k: checked === true } })}
+          />
+        </div>
+      )}
       <Input
         value={name}
         onChange={(e) => setName(e.target.value)}
         onBlur={() => name !== item.name && onSave({ id: item.id, name })}
-        className="w-32 shrink-0 h-11"
+        className="flex-1 min-w-0 h-11"
       />
-      <div className="flex-1 min-w-0">
-        <MoneyInput
-          cents={item.amount_cents}
-          cadence={item.cadence}
-          onChange={({ cents, cadence }) => onSave({ id: item.id, amount_cents: cents, cadence })}
-          yearlyNote={yearlyNote ?? null}
-        />
-      </div>
+      <MoneyInput
+        cents={item.amount_cents}
+        cadence={item.cadence}
+        onChange={({ cents, cadence }) => onSave({ id: item.id, amount_cents: cents, cadence })}
+      />
       <Button variant="ghost" size="icon" className="shrink-0 h-9 w-9" onClick={onDelete}>
         <Trash2 className="w-4 h-4" />
       </Button>

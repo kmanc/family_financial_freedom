@@ -37,6 +37,7 @@ function IncomePage() {
               <div>
                 <Label className="text-xs uppercase tracking-wide text-muted-foreground">Base salary</Label>
                 <MoneyInput
+                  showLabels
                   cents={
                     p.gross_income_cents_yearly && p.gross_income_cents_yearly > 0
                       ? p.gross_income_cents_yearly
@@ -55,12 +56,16 @@ function IncomePage() {
               </div>
               <div>
                 <Label className="text-xs uppercase tracking-wide text-muted-foreground">Extra income</Label>
+                <p className="text-xs text-muted-foreground mb-1">
+                  Check a row to count it toward 401(k) / RIPC eligible wages.
+                </p>
                 <LineItemsTable
                   category="income_extra"
                   personId={p.id}
                   items={lineItems.filter((i) => i.person_id === p.id && i.category === "income_extra")}
                   namePlaceholder="e.g. Side gig"
                   emptyText="No extra income."
+                  include401kToggle
                 />
               </div>
               <PersonMisc
