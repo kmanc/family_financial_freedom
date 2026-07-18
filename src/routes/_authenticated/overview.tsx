@@ -65,9 +65,11 @@ function Overview() {
     const invAnnual = r.employee401k + p.rothInPlanAnnual + p.otherInvestmentsAnnual;
     const savAnnual = p.savingsAnnual;
     const jointShare = jointAnnual * (shares[i] ?? 0);
-    const expAnnual = p.fixedExpensesAnnual + p.discretionaryExpensesAnnual + jointShare + r.total;
+    const expensesOnlyAnnual = p.fixedExpensesAnnual + p.discretionaryExpensesAnnual + jointShare;
+    const taxesAnnual = r.total;
+    const expAnnual = expensesOnlyAnnual + taxesAnnual;
     const netAnnual = Math.max(0, grossAnnual - invAnnual - savAnnual - expAnnual);
-    return { p, r, grossAnnual, invAnnual, savAnnual, expAnnual, netAnnual };
+    return { p, r, grossAnnual, invAnnual, savAnnual, expensesOnlyAnnual, taxesAnnual, expAnnual, netAnnual };
   });
 
   const fi = yearsToFI({
@@ -142,7 +144,8 @@ function Overview() {
                   </div>
                 </div>
                 <PersonPie
-                  expenses={pp.expAnnual / 12}
+                  expenses={pp.expensesOnlyAnnual / 12}
+                  taxes={pp.taxesAnnual / 12}
                   investments={pp.invAnnual / 12}
                   savings={pp.savAnnual / 12}
                   net={pp.netAnnual / 12}
@@ -170,7 +173,8 @@ function Overview() {
                 <span>{p.name}</span>
                 <span className="tabular-nums">
                   {(shares[i] * 100).toFixed(2)}% ·{" "}
-                  {formatCurrency(centsFromDollars((jointAnnualC / 100) * shares[i]))}/yr
+                  {formatCurrency(centsFromDollars(((jointAnnualC / 100) * shares[i]) / 12))}/month ·{" "}
+                  {formatCurrency(centsFromDollars((jointAnnualC / 100) * shares[i]))}/year
                 </span>
               </div>
             ))}
@@ -183,18 +187,22 @@ function Overview() {
           <CardTitle>Financial freedom</CardTitle>
           <CardDescription>Target nest egg = desired income ÷ withdrawal rate.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-2 md:grid-cols-3">
+        <CardContent className="grid gap-2 md:grid-cols-2 lg:grid-cols-4">
           <Stat label="Target nest egg" value={formatCurrency(centsFromDollars(fi.target))} />
           <Stat
-            label="Time to FI"
-            value={fi.years == null ? "—" : fi.years === 0 ? "You're there" : `${fi.years.toFixed(1)} yrs`}
+            label="Yearly freedom salary"
+            value={formatCurrency(assumptions?.desired_retirement_income_cents_yearly ?? 0)}
+          />
+          <Stat
+            label="Time to freedom"
+            value={fi.years == null ? "—" : fi.years === 0 ? "You're there" : `${fi.years.toFixed(1)} years`}
           />
           <Stat
             label="Target date"
             value={
               fi.years == null || fi.years === 0
                 ? "—"
-                : new Date(Date.now() + fi.years * 365.25 * 24 * 3600 * 1000).toLocaleDateString()
+                : isoDate(new Date(Date.now() + fi.years * 365.25 * 24 * 3600 * 1000))
             }
           />
         </CardContent>
@@ -214,20 +222,18 @@ function Overview() {
             </div>
             {extra > 0 && (
               <div className="flex-1 min-w-48">
-                <div className="text-xs uppercase tracking-wide text-muted-foreground">With extra: time to FI</div>
+                <div className="text-xs uppercase tracking-wide text-muted-foreground">With extra: time to freedom</div>
                 <div className="text-lg font-semibold tabular-nums" style={{ color: "var(--income)" }}>
                   {fiWithExtra?.years == null
                     ? "—"
                     : fiWithExtra.years === 0
                       ? "You're there"
-                      : `${fiWithExtra.years.toFixed(1)} yrs`}
+                      : `${fiWithExtra.years.toFixed(1)} years`}
                 </div>
                 <div className="text-xs text-muted-foreground">
                   {fiWithExtra?.years == null || fiWithExtra.years === 0
                     ? ""
-                    : new Date(
-                        Date.now() + fiWithExtra.years * 365.25 * 24 * 3600 * 1000,
-                      ).toLocaleDateString()}
+                    : isoDate(new Date(Date.now() + fiWithExtra.years * 365.25 * 24 * 3600 * 1000))}
                 </div>
               </div>
             )}
@@ -342,19 +348,26 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
+function isoDate(d: Date): string {
+  return d.toLocaleDateString("en-CA");
+}
+
 function PersonPie({
   expenses,
+  taxes,
   investments,
   savings,
   net,
 }: {
   expenses: number;
+  taxes: number;
   investments: number;
   savings: number;
   net: number;
 }) {
   const data = [
-    { name: "Expenses & taxes", value: Math.max(0, expenses), color: "var(--expense)" },
+    { name: "Taxes", value: Math.max(0, taxes), color: "var(--tax)" },
+    { name: "Expenses", value: Math.max(0, expenses), color: "var(--expense)" },
     { name: "Investments", value: Math.max(0, investments), color: "var(--invest)" },
     { name: "Savings", value: Math.max(0, savings), color: "var(--savings)" },
     { name: "Net", value: Math.max(0, net), color: "var(--income)" },
@@ -378,7 +391,9 @@ function PersonPie({
             ))}
           </Pie>
           <Tooltip
-            formatter={(v: number) => `${formatCurrency(centsFromDollars(v))}/mo`}
+            formatter={(v: number) =>
+              `${formatCurrency(centsFromDollars(v))}/month (${formatCurrency(centsFromDollars(v * 12))}/year)`
+            }
             contentStyle={{ background: "var(--card)", border: "1px solid var(--border)" }}
           />
           <Legend verticalAlign="bottom" iconType="circle" />

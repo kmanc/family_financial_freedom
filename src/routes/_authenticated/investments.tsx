@@ -6,11 +6,13 @@ import { Input } from "@/components/ui/input";
 import { LineItemsTable } from "@/components/LineItemsTable";
 import { getTaxYearData } from "@/lib/tax-data";
 import { useServerFn } from "@tanstack/react-start";
-import { addLineItem, updateLineItem } from "@/lib/finance.functions";
+import { addLineItem, updateLineItem, deleteLineItem } from "@/lib/finance.functions";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { formatCurrency, centsFromDollars } from "@/lib/money";
 import { useEffect, useState } from "react";
-import { ripcCapAnnualCents } from "@/lib/derive";
+import { ripcCapAnnualCents, extra401kEligibleAnnualCents } from "@/lib/derive";
+import { Button } from "@/components/ui/button";
+import { Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/investments")({ component: InvestmentsPage });
 
@@ -62,9 +64,10 @@ function InvestmentsPage() {
         </p>
         <p className="text-sm text-muted-foreground mt-1">
           To log a <span className="font-medium text-foreground">Roth in-plan conversion</span>, add an
-          investment named <code className="px-1 py-0.5 rounded bg-muted text-foreground">RIPC</code>.
-          The §415(c) cap (minus 401(k) + employer match) is automatically enforced on any row named RIPC —
-          if you enter a value that exceeds the cap it will be reduced.
+          investment named <code className="px-1 py-0.5 rounded bg-muted text-foreground">RIPC</code> — it
+          will appear below as a % of salary, like the 401(k). The §415(c) cap (minus 401(k) + employer
+          match) is automatically enforced — if you enter a percent that exceeds the cap, the contribution
+          will be reduced.
         </p>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
@@ -82,37 +85,40 @@ function InvestmentsPage() {
           const other = mine.filter((i) => (i.meta as { kind?: string } | null)?.kind !== "401k");
           const isRipc = (n: string) => n.trim().toUpperCase() === "RIPC";
           const capAnnual = ripcCapAnnualCents(p, lineItems, taxYear);
-          const ripcSumAnnual = other
-            .filter((i) => isRipc(i.name))
-            .reduce(
-              (s, i) => s + (i.cadence === "monthly" ? i.amount_cents * 12 : i.amount_cents),
-              0,
-            );
-          const ripcCapped = ripcSumAnnual >= capAnnual && capAnnual >= 0;
-          const rowNote = (item: { name: string }) => {
-            if (!isRipc(item.name)) return null;
-            if (capAnnual === 0) return "§415(c) cap $0";
-            return ripcCapped ? "Capped at §415(c) limit" : null;
-          };
+          const ripcItems = other.filter((i) => isRipc(i.name));
+          const nonRipcItems = other.filter((i) => !isRipc(i.name));
           const salaryAnnualCents =
             p.gross_income_cents_yearly && p.gross_income_cents_yearly > 0
               ? p.gross_income_cents_yearly
               : p.gross_income_cents_monthly * 12;
+          const extra401kCents = extra401kEligibleAnnualCents(p.id, lineItems);
+          const eligibleWagesAnnualCents = salaryAnnualCents + extra401kCents;
           return (
             <Card key={p.id}>
               <CardHeader>
                 <CardTitle>{p.name}</CardTitle>
                 <CardDescription>
-                  Salary: {formatCurrency(centsFromDollars(salaryAnnualCents / 100))}/yr
+                  Salary: {formatCurrency(centsFromDollars(salaryAnnualCents / 100))}/year
+                  {extra401kCents > 0 && (
+                    <> · +{formatCurrency(extra401kCents)}/year extra income counted</>
+                  )}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <FourOhOneK
                   personId={p.id}
-                  salaryAnnualCents={salaryAnnualCents}
+                  eligibleWagesAnnualCents={eligibleWagesAnnualCents}
                   the401k={the401k}
                   yrLimit={yr.retirement.elective401kLimit}
                 />
+                {ripcItems.map((it) => (
+                  <RipcRow
+                    key={it.id}
+                    item={it}
+                    eligibleWagesAnnualCents={eligibleWagesAnnualCents}
+                    capAnnualCents={capAnnual}
+                  />
+                ))}
                 <div>
                   <Label className="text-xs uppercase tracking-wide text-muted-foreground mb-2 block">
                     Investments (name a row "RIPC" for Roth in-plan)
@@ -120,10 +126,9 @@ function InvestmentsPage() {
                   <LineItemsTable
                     category="investment"
                     personId={p.id}
-                    items={other}
+                    items={nonRipcItems}
                     namePlaceholder="e.g. Brokerage, HSA, RIPC"
                     emptyText="No other investments."
-                    getRowNote={rowNote}
                   />
                 </div>
               </CardContent>
@@ -137,12 +142,12 @@ function InvestmentsPage() {
 
 function FourOhOneK({
   personId,
-  salaryAnnualCents,
+  eligibleWagesAnnualCents,
   the401k,
   yrLimit,
 }: {
   personId: string;
-  salaryAnnualCents: number;
+  eligibleWagesAnnualCents: number;
   the401k?: { id: string; meta: Record<string, unknown>; amount_cents: number; cadence: "monthly" | "yearly" };
   yrLimit: number;
 }) {
@@ -159,7 +164,7 @@ function FourOhOneK({
   const [pct, setPct] = useState(initialPct.toFixed(2));
   useEffect(() => setPct(initialPct.toFixed(2)), [initialPct]);
 
-  const salaryDollars = salaryAnnualCents / 100;
+  const salaryDollars = eligibleWagesAnnualCents / 100;
   const contributionUncapped = (Number(pct) / 100) * salaryDollars;
   const contribution = Math.min(contributionUncapped, yrLimit);
   const capped = contributionUncapped > yrLimit + 0.5;
@@ -210,8 +215,77 @@ function FourOhOneK({
           }}
         />
         <span className="text-sm text-muted-foreground">
-          = {formatCurrency(centsFromDollars(contribution))}/yr
+          = {formatCurrency(centsFromDollars(contribution))}/year
         </span>
+      </div>
+    </div>
+  );
+}
+
+function RipcRow({
+  item,
+  eligibleWagesAnnualCents,
+  capAnnualCents,
+}: {
+  item: { id: string; name: string; amount_cents: number; cadence: "monthly" | "yearly"; meta: unknown };
+  eligibleWagesAnnualCents: number;
+  capAnnualCents: number;
+}) {
+  const qc = useQueryClient();
+  const upd = useServerFn(updateLineItem);
+  const del = useServerFn(deleteLineItem);
+  const inv = () => qc.invalidateQueries({ queryKey: ["snapshot"] });
+  const updM = useMutation({ mutationFn: upd, onSuccess: inv });
+  const delM = useMutation({ mutationFn: (id: string) => del({ data: { id } }), onSuccess: inv });
+
+  const initialPct = Number((item.meta as { percent?: number } | null)?.percent ?? 0) * 100;
+  const [pct, setPct] = useState(initialPct.toFixed(2));
+  useEffect(() => setPct(initialPct.toFixed(2)), [initialPct]);
+
+  const salaryDollars = eligibleWagesAnnualCents / 100;
+  const capDollars = capAnnualCents / 100;
+  const contributionUncapped = (Number(pct) / 100) * salaryDollars;
+  const contribution = Math.min(contributionUncapped, capDollars);
+  const capped = contributionUncapped > capDollars + 0.5;
+
+  function saveWithPct(percent: number) {
+    const contribCents = Math.round(Math.min(percent * salaryDollars, capDollars) * 100);
+    const monthlyCents = Math.round(contribCents / 12);
+    updM.mutate({
+      data: { id: item.id, amount_cents: monthlyCents, cadence: "monthly", meta: { percent } },
+    });
+  }
+
+  return (
+    <div className="border rounded-md p-3 space-y-2">
+      <div className="flex justify-between items-center">
+        <Label className="text-sm font-medium">{item.name} — % of salary (Roth in-plan)</Label>
+        {capped && <span className="text-xs text-destructive">Capped at §415(c) limit</span>}
+      </div>
+      <div className="flex gap-2 items-center">
+        <Input
+          inputMode="decimal"
+          className="max-w-24 text-right h-11"
+          value={pct}
+          onChange={(e) => setPct(e.target.value)}
+          onBlur={() => {
+            const n = Number(pct);
+            const rounded = Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
+            setPct(rounded.toFixed(2));
+            saveWithPct(rounded / 100);
+          }}
+        />
+        <span className="text-sm text-muted-foreground">
+          = {formatCurrency(centsFromDollars(contribution))}/year
+        </span>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="ml-auto h-9 w-9"
+          onClick={() => delM.mutate(item.id)}
+        >
+          <Trash2 className="w-4 h-4" />
+        </Button>
       </div>
     </div>
   );

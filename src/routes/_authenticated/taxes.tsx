@@ -98,11 +98,11 @@ function TaxesPage() {
                 <Row label={`State (${(Number(p.state_tax_rate) * 100).toFixed(2)}%)`} value={r.state} />
                 <div className="border-t pt-2 mt-2 flex justify-between font-medium">
                   <span>Total</span>
-                  <span className="tabular-nums">{formatCurrency(centsFromDollars(r.total))}/yr</span>
+                  <span className="tabular-nums">{formatCurrency(centsFromDollars(r.total))}/year</span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Net (after tax + 401k)</span>
-                  <span className="tabular-nums">{formatCurrency(centsFromDollars(r.netIncome))}/yr</span>
+                  <span className="tabular-nums">{formatCurrency(centsFromDollars(r.netIncome))}/year</span>
                 </div>
               </CardContent>
             </Card>
@@ -150,7 +150,7 @@ function Row({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex justify-between">
       <span className="text-muted-foreground">{label}</span>
-      <span className="tabular-nums">{formatCurrency(centsFromDollars(value))}/yr</span>
+      <span className="tabular-nums">{formatCurrency(centsFromDollars(value))}/year</span>
     </div>
   );
 }

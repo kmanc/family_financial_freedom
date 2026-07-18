@@ -29,7 +29,7 @@ function AssumptionsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Financial freedom inputs</CardTitle>
-          <CardDescription>Used to compute time to FI.</CardDescription>
+          <CardDescription>Used to compute time to freedom.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>

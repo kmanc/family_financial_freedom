@@ -3,6 +3,19 @@ import { getTaxYearData } from "./tax-data";
 import type { PersonSnapshot } from "./calculations";
 import type { Person, LineItem } from "@/hooks/useFinance";
 
+// Sum of annual cents from "income_extra" rows a person has opted in (via the
+// row's 401(k)/RIPC checkbox) to count toward 401(k)/RIPC eligible wages.
+export function extra401kEligibleAnnualCents(personId: string, items: LineItem[]): number {
+  return items
+    .filter(
+      (i) =>
+        i.person_id === personId &&
+        i.category === "income_extra" &&
+        (i.meta as { count401k?: boolean } | null)?.count401k === true,
+    )
+    .reduce((s, i) => s + annualCentsFor(i.amount_cents, i.cadence), 0);
+}
+
 export function buildPersonSnapshots(people: Person[], items: LineItem[]): PersonSnapshot[] {
   return people.map((p) => {
     const mine = items.filter((it) => it.person_id === p.id);
@@ -32,6 +45,7 @@ export function buildPersonSnapshots(people: Person[], items: LineItem[]): Perso
     const extra = mine
       .filter((i) => i.category === "income_extra")
       .reduce((s, i) => s + annualCentsFor(i.amount_cents, i.cadence), 0);
+    const extra401kEligible = extra401kEligibleAnnualCents(p.id, items);
     const grossAnnualCents =
       p.gross_income_cents_yearly && p.gross_income_cents_yearly > 0
         ? p.gross_income_cents_yearly
@@ -50,6 +64,7 @@ export function buildPersonSnapshots(people: Person[], items: LineItem[]): Perso
       fixedExpensesAnnual: dollarsFromCents(fixed),
       discretionaryExpensesAnnual: dollarsFromCents(disc),
       extraIncomeAnnual: dollarsFromCents(extra),
+      extra401kEligibleAnnual: dollarsFromCents(extra401kEligible),
     };
   });
 }
@@ -70,7 +85,7 @@ export function ripcCapAnnualCents(person: Person, items: LineItem[], taxYear: n
   const invItems = items.filter((i) => i.person_id === person.id && i.category === "investment");
   const the401k = invItems.find((i) => (i.meta as { kind?: string } | null)?.kind === "401k");
   const pct = the401k ? Number((the401k.meta as { percent?: number } | null)?.percent ?? 0) : 0;
-  const eligibleWages = salaryAnnual;
+  const eligibleWages = salaryAnnual + dollarsFromCents(extra401kEligibleAnnualCents(person.id, items));
   const e401kUncapped = pct * eligibleWages;
   const e401k = Math.min(e401kUncapped, yr.retirement.elective401kLimit);
   const employerMatch = Math.min(pct, Number(person.employer_match_percent)) * eligibleWages;

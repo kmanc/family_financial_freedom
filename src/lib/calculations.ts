@@ -17,6 +17,7 @@ export interface PersonSnapshot {
   fixedExpensesAnnual: number;
   discretionaryExpensesAnnual: number;
   extraIncomeAnnual: number;            // side income, taxed like regular income
+  extra401kEligibleAnnual: number;      // subset of extraIncomeAnnual opted into 401(k)/RIPC eligible wages
 }
 
 export interface PersonTax {
@@ -59,14 +60,15 @@ export function computePersonTaxes(
   // Per-person pre-tax figures
   const perPerson = people.map((p) => {
     const gross = p.grossAnnual + p.extraIncomeAnnual;
-    const e401kUncapped = p.grossAnnual * p.employee401kPct;
+    const eligibleWages = p.grossAnnual + p.extra401kEligibleAnnual;
+    const e401kUncapped = eligibleWages * p.employee401kPct;
     const e401k = Math.min(e401kUncapped, data.retirement.elective401kLimit);
     const employee401kCapped = e401kUncapped > data.retirement.elective401kLimit + 0.5;
 
-    // Employer match: employer contributes up to matchPct of salary,
+    // Employer match: employer contributes up to matchPct of eligible wages,
     // matching dollar-for-dollar what the employee contributes.
     const employerMatch =
-      Math.min(p.employee401kPct, p.employer401kMatchPct) * p.grossAnnual;
+      Math.min(p.employee401kPct, p.employer401kMatchPct) * eligibleWages;
 
     // Roth in-plan: capped by 415(c) - elective - employer match
     const rothCap = Math.max(0, data.retirement.total415cLimit - e401k - employerMatch);
