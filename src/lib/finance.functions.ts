@@ -91,7 +91,7 @@ export const getSnapshot = createServerFn({ method: "GET" })
 
 export const updatePerson = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator(
+  .validator(
     (d: {
       id: string;
       name?: string;
@@ -142,7 +142,7 @@ export const removeSecondPerson = createServerFn({ method: "POST" })
 
 export const addLineItem = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator(
+  .validator(
     (d: {
       person_id: string | null;
       category: string;
@@ -176,7 +176,7 @@ export const addLineItem = createServerFn({ method: "POST" })
 
 export const updateLineItem = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator(
+  .validator(
     (d: {
       id: string;
       name?: string;
@@ -202,7 +202,7 @@ export const updateLineItem = createServerFn({ method: "POST" })
 
 export const deleteLineItem = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((d: { id: string }) => d)
+  .validator((d: { id: string }) => d)
   .handler(async ({ data, context }) => {
     // household_id ownership check: same rationale as updatePerson above.
     db.query(
@@ -213,7 +213,7 @@ export const deleteLineItem = createServerFn({ method: "POST" })
 
 export const updateAssumptions = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator(
+  .validator(
     (d: {
       current_investment_value_cents?: number;
       expected_return_rate?: number;
@@ -266,7 +266,7 @@ type ImportAssumptions = {
 
 export const importSnapshot = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator(
+  .validator(
     (d: {
       people: ImportPerson[];
       lineItems: ImportLineItem[];
