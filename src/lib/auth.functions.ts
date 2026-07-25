@@ -20,7 +20,7 @@ const COOKIE_SECURE = process.env.COOKIE_SECURE !== "false";
 const COOKIE_OPTS = { httpOnly: true, sameSite: "lax" as const, path: "/", secure: COOKIE_SECURE };
 
 export const signup = createServerFn({ method: "POST" })
-  .inputValidator((d: { email: string; password: string }) => d)
+  .validator((d: { email: string; password: string }) => d)
   .handler(async ({ data }) => {
     assertValidPassword(data.password);
     if (db.query("SELECT id FROM users WHERE email = ?").get(data.email)) {
@@ -39,7 +39,7 @@ export const signup = createServerFn({ method: "POST" })
   });
 
 export const login = createServerFn({ method: "POST" })
-  .inputValidator((d: { email: string; password: string }) => d)
+  .validator((d: { email: string; password: string }) => d)
   .handler(async ({ data }) => {
     const user = db
       .query("SELECT id, password_hash FROM users WHERE email = ?")
@@ -65,7 +65,7 @@ export const me = createServerFn({ method: "GET" }).handler(async () => {
 
 export const changePassword = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((d: { password: string }) => d)
+  .validator((d: { password: string }) => d)
   .handler(async ({ data, context }) => {
     assertValidPassword(data.password);
     const password_hash = await hashPassword(data.password);
