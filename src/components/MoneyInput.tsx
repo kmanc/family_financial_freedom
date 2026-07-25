@@ -49,9 +49,7 @@ export function MoneyInput({
   return (
     <div className="flex gap-2 shrink-0">
       <div className="w-24 shrink-0">
-        {showLabels && (
-          <span className="block text-xs text-muted-foreground mb-1">Monthly</span>
-        )}
+        {showLabels && <span className="block text-xs text-muted-foreground mb-1">Monthly</span>}
         <Input
           inputMode="decimal"
           value={m}
@@ -64,9 +62,7 @@ export function MoneyInput({
         />
       </div>
       <div className="w-24 shrink-0">
-        {showLabels && (
-          <span className="block text-xs text-muted-foreground mb-1">Yearly</span>
-        )}
+        {showLabels && <span className="block text-xs text-muted-foreground mb-1">Yearly</span>}
         <Input
           inputMode="decimal"
           value={y}

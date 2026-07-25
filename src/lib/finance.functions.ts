@@ -45,14 +45,15 @@ function parseLineItem(row: LineItemRow) {
 export const ensureHousehold = createServerFn({ method: "POST" })
   .middleware([requireAuth])
   .handler(async ({ context }) => {
-    let household = db.query("SELECT * FROM households WHERE owner_id = ?").get(context.userId) as Household | null;
+    let household = db
+      .query("SELECT * FROM households WHERE owner_id = ?")
+      .get(context.userId) as Household | null;
     if (!household) {
       const id = randomUUID();
       db.query("INSERT INTO households (id, owner_id) VALUES (?, ?)").run(id, context.userId);
-      db.query("INSERT INTO people (id, household_id, name, position) VALUES (?, ?, 'Person 1', 1)").run(
-        randomUUID(),
-        id,
-      );
+      db.query(
+        "INSERT INTO people (id, household_id, name, position) VALUES (?, ?, 'Person 1', 1)",
+      ).run(randomUUID(), id);
       db.query("INSERT INTO assumptions (household_id) VALUES (?)").run(id);
       household = db.query("SELECT * FROM households WHERE id = ?").get(id) as Household;
     }
@@ -62,9 +63,9 @@ export const ensureHousehold = createServerFn({ method: "POST" })
 export const getSnapshot = createServerFn({ method: "GET" })
   .middleware([requireAuth])
   .handler(async ({ context }) => {
-    const household = db.query("SELECT * FROM households WHERE owner_id = ?").get(context.userId) as
-      | Household
-      | null;
+    const household = db
+      .query("SELECT * FROM households WHERE owner_id = ?")
+      .get(context.userId) as Household | null;
     if (!household) {
       return {
         household: null,
@@ -73,17 +74,18 @@ export const getSnapshot = createServerFn({ method: "GET" })
         assumptions: null as Assumptions | null,
       };
     }
-    const people = db.query("SELECT * FROM people WHERE household_id = ? ORDER BY position").all(
-      household.id,
-    ) as Person[];
+    const people = db
+      .query("SELECT * FROM people WHERE household_id = ? ORDER BY position")
+      .all(household.id) as Person[];
     const lineItems = (
-      db.query("SELECT * FROM line_items WHERE household_id = ? ORDER BY created_at").all(
-        household.id,
-      ) as LineItemRow[]
+      db
+        .query("SELECT * FROM line_items WHERE household_id = ? ORDER BY created_at")
+        .all(household.id) as LineItemRow[]
     ).map(parseLineItem);
-    const assumptions = (db.query("SELECT * FROM assumptions WHERE household_id = ?").get(household.id) as
-      | Assumptions
-      | undefined) ?? null;
+    const assumptions =
+      (db.query("SELECT * FROM assumptions WHERE household_id = ?").get(household.id) as
+        | Assumptions
+        | undefined) ?? null;
     return { household, people, lineItems, assumptions };
   });
 
@@ -117,23 +119,22 @@ export const updatePerson = createServerFn({ method: "POST" })
 export const addSecondPerson = createServerFn({ method: "POST" })
   .middleware([requireAuth])
   .handler(async ({ context }) => {
-    const household = db.query("SELECT id FROM households WHERE owner_id = ?").get(context.userId) as
-      | { id: string }
-      | null;
+    const household = db
+      .query("SELECT id FROM households WHERE owner_id = ?")
+      .get(context.userId) as { id: string } | null;
     if (!household) throw new Error("No household");
-    db.query("INSERT INTO people (id, household_id, name, position) VALUES (?, ?, 'Person 2', 2)").run(
-      randomUUID(),
-      household.id,
-    );
+    db.query(
+      "INSERT INTO people (id, household_id, name, position) VALUES (?, ?, 'Person 2', 2)",
+    ).run(randomUUID(), household.id);
     return { ok: true };
   });
 
 export const removeSecondPerson = createServerFn({ method: "POST" })
   .middleware([requireAuth])
   .handler(async ({ context }) => {
-    const household = db.query("SELECT id FROM households WHERE owner_id = ?").get(context.userId) as
-      | { id: string }
-      | null;
+    const household = db
+      .query("SELECT id FROM households WHERE owner_id = ?")
+      .get(context.userId) as { id: string } | null;
     if (!household) throw new Error("No household");
     db.query("DELETE FROM people WHERE household_id = ? AND position = 2").run(household.id);
     return { ok: true };
@@ -152,9 +153,9 @@ export const addLineItem = createServerFn({ method: "POST" })
     }) => d,
   )
   .handler(async ({ data, context }) => {
-    const household = db.query("SELECT id FROM households WHERE owner_id = ?").get(context.userId) as
-      | { id: string }
-      | null;
+    const household = db
+      .query("SELECT id FROM households WHERE owner_id = ?")
+      .get(context.userId) as { id: string } | null;
     if (!household) throw new Error("No household");
     const id = randomUUID();
     db.query(
@@ -222,15 +223,18 @@ export const updateAssumptions = createServerFn({ method: "POST" })
     }) => d,
   )
   .handler(async ({ data, context }) => {
-    const household = db.query("SELECT id FROM households WHERE owner_id = ?").get(context.userId) as
-      | { id: string }
-      | null;
+    const household = db
+      .query("SELECT id FROM households WHERE owner_id = ?")
+      .get(context.userId) as { id: string } | null;
     if (!household) throw new Error("No household");
     const entries = Object.entries(data);
     if (entries.length === 0) return { ok: true };
     const setClause = entries.map(([k]) => `${k} = ?`).join(", ");
     const values = entries.map(([, v]) => v) as SQLQueryBindings[];
-    db.query(`UPDATE assumptions SET ${setClause} WHERE household_id = ?`).run(...values, household.id);
+    db.query(`UPDATE assumptions SET ${setClause} WHERE household_id = ?`).run(
+      ...values,
+      household.id,
+    );
     return { ok: true };
   });
 
@@ -271,9 +275,9 @@ export const importSnapshot = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const runImport = db.transaction(() => {
-      let household = db.query("SELECT id FROM households WHERE owner_id = ?").get(context.userId) as
-        | { id: string }
-        | null;
+      let household = db
+        .query("SELECT id FROM households WHERE owner_id = ?")
+        .get(context.userId) as { id: string } | null;
       if (!household) {
         const id = randomUUID();
         db.query("INSERT INTO households (id, owner_id) VALUES (?, ?)").run(id, context.userId);
@@ -320,18 +324,32 @@ export const importSnapshot = createServerFn({ method: "POST" })
         db.query(
           `INSERT INTO line_items (id, household_id, person_id, category, name, amount_cents, cadence, meta)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        ).run(randomUUID(), hid, newPid, it.category, it.name, it.amount_cents, it.cadence, JSON.stringify(it.meta ?? {}));
+        ).run(
+          randomUUID(),
+          hid,
+          newPid,
+          it.category,
+          it.name,
+          it.amount_cents,
+          it.cadence,
+          JSON.stringify(it.meta ?? {}),
+        );
       }
 
       // Assumptions upsert
       if (data.assumptions) {
-        const existing = db.query("SELECT household_id FROM assumptions WHERE household_id = ?").get(hid);
+        const existing = db
+          .query("SELECT household_id FROM assumptions WHERE household_id = ?")
+          .get(hid);
         if (!existing) db.query("INSERT INTO assumptions (household_id) VALUES (?)").run(hid);
         const entries = Object.entries(data.assumptions);
         if (entries.length > 0) {
           const setClause = entries.map(([k]) => `${k} = ?`).join(", ");
           const values = entries.map(([, v]) => v) as SQLQueryBindings[];
-          db.query(`UPDATE assumptions SET ${setClause} WHERE household_id = ?`).run(...values, hid);
+          db.query(`UPDATE assumptions SET ${setClause} WHERE household_id = ?`).run(
+            ...values,
+            hid,
+          );
         }
       }
     });

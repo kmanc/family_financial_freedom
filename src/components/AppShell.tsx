@@ -219,9 +219,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Change password</DialogTitle>
-            <DialogDescription>
-              Enter a new password (at least 8 characters).
-            </DialogDescription>
+            <DialogDescription>Enter a new password (at least 8 characters).</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1">

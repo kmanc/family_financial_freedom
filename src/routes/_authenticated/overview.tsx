@@ -50,8 +50,14 @@ function Overview() {
   const rmFn = useServerFn(removeSecondPerson);
   const upd = useServerFn(updatePerson);
   const updAssump = useServerFn(updateAssumptions);
-  const addM = useMutation({ mutationFn: () => addFn(), onSuccess: () => qc.invalidateQueries({ queryKey: ["snapshot"] }) });
-  const rmM = useMutation({ mutationFn: () => rmFn(), onSuccess: () => qc.invalidateQueries({ queryKey: ["snapshot"] }) });
+  const addM = useMutation({
+    mutationFn: () => addFn(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["snapshot"] }),
+  });
+  const rmM = useMutation({
+    mutationFn: () => rmFn(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["snapshot"] }),
+  });
   const updM = useMutation({
     mutationFn: (v: { id: string; name: string }) => upd({ data: v }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["snapshot"] }),
@@ -84,7 +90,12 @@ function Overview() {
   const shares = jointShareForPerson(nets);
 
   const totalInvestmentsAnnual = snaps.reduce(
-    (s, p, i) => s + p.employee401kPct * p.grossAnnual + p.rothInPlanAnnual + p.otherInvestmentsAnnual + results[i].employerMatch,
+    (s, p, i) =>
+      s +
+      p.employee401kPct * p.grossAnnual +
+      p.rothInPlanAnnual +
+      p.otherInvestmentsAnnual +
+      results[i].employerMatch,
     0,
   );
 
@@ -99,7 +110,17 @@ function Overview() {
     const taxesAnnual = r.total;
     const expAnnual = expensesOnlyAnnual + taxesAnnual;
     const netAnnual = Math.max(0, grossAnnual - invAnnual - savAnnual - expAnnual);
-    return { p, r, grossAnnual, invAnnual, savAnnual, expensesOnlyAnnual, taxesAnnual, expAnnual, netAnnual };
+    return {
+      p,
+      r,
+      grossAnnual,
+      invAnnual,
+      savAnnual,
+      expensesOnlyAnnual,
+      taxesAnnual,
+      expAnnual,
+      netAnnual,
+    };
   });
 
   const fi = yearsToFI({
@@ -154,7 +175,12 @@ function Overview() {
             {filing === "mfj" ? "Married Filing Jointly" : "Single"} · Tax year {taxYear}
           </p>
         </div>
-        <Button variant="ghost" size="sm" aria-pressed={masked} onClick={() => setMasked((v) => !v)}>
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-pressed={masked}
+          onClick={() => setMasked((v) => !v)}
+        >
           {masked ? <Eye className="w-4 h-4 mr-1" /> : <EyeOff className="w-4 h-4 mr-1" />}
           {masked ? "Show amounts" : "Hide amounts"}
         </Button>
@@ -176,14 +202,24 @@ function Overview() {
               <CardContent className="space-y-3">
                 <div className="flex justify-between text-sm">
                   <div>
-                    <div className="text-xs uppercase tracking-wide text-muted-foreground">Net / month</div>
-                    <div className="text-lg font-semibold tabular-nums" style={{ color: "var(--income)" }}>
+                    <div className="text-xs uppercase tracking-wide text-muted-foreground">
+                      Net / month
+                    </div>
+                    <div
+                      className="text-lg font-semibold tabular-nums"
+                      style={{ color: "var(--income)" }}
+                    >
                       {money(centsFromDollars(pp.netAnnual / 12))}
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-xs uppercase tracking-wide text-muted-foreground">Net / year</div>
-                    <div className="text-lg font-semibold tabular-nums" style={{ color: "var(--income)" }}>
+                    <div className="text-xs uppercase tracking-wide text-muted-foreground">
+                      Net / year
+                    </div>
+                    <div
+                      className="text-lg font-semibold tabular-nums"
+                      style={{ color: "var(--income)" }}
+                    >
                       {money(centsFromDollars(pp.netAnnual))}
                     </div>
                   </div>
@@ -237,7 +273,9 @@ function Overview() {
         {assumptions && (
           <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <Label className="text-xs uppercase tracking-wide text-muted-foreground">Current invested value</Label>
+              <Label className="text-xs uppercase tracking-wide text-muted-foreground">
+                Current invested value
+              </Label>
               <MaskedMoneyField
                 masked={masked}
                 cents={assumptions.current_investment_value_cents}
@@ -251,7 +289,9 @@ function Overview() {
               <MaskedMoneyField
                 masked={masked}
                 cents={assumptions.desired_retirement_income_cents_yearly}
-                onSave={(cents) => assumpM.mutate({ desired_retirement_income_cents_yearly: cents })}
+                onSave={(cents) =>
+                  assumpM.mutate({ desired_retirement_income_cents_yearly: cents })
+                }
               />
             </div>
             <PctRow
@@ -266,7 +306,9 @@ function Overview() {
                 onSave={(v) => assumpM.mutate({ withdrawal_rate: v })}
               />
               {!Number.isFinite(fi.target) && (
-                <p className="text-xs text-destructive mt-1">Set a rate above 0 to compute a target.</p>
+                <p className="text-xs text-destructive mt-1">
+                  Set a rate above 0 to compute a target.
+                </p>
               )}
             </div>
           </CardContent>
@@ -278,7 +320,13 @@ function Overview() {
           />
           <Stat
             label="Time to freedom"
-            value={fi.years == null ? "—" : fi.years === 0 ? "You're there" : `${fi.years.toFixed(1)} years`}
+            value={
+              fi.years == null
+                ? "—"
+                : fi.years === 0
+                  ? "You're there"
+                  : `${fi.years.toFixed(1)} years`
+            }
           />
           <Stat
             label="Target date"
@@ -307,8 +355,8 @@ function Overview() {
                 />
               )}
               <p className="text-xs text-muted-foreground mt-1">
-                You currently invest {money(centsFromDollars(totalInvestmentsAnnual))}/year. Use a minus
-                sign to model investing less.
+                You currently invest {money(centsFromDollars(totalInvestmentsAnnual))}/year. Use a
+                minus sign to model investing less.
               </p>
             </div>
             {hasScenario && (
@@ -316,7 +364,10 @@ function Overview() {
                 <div className="text-xs uppercase tracking-wide text-muted-foreground">
                   With {extra > 0 ? "more" : "less"}: time to freedom
                 </div>
-                <div className="text-lg font-semibold tabular-nums" style={{ color: scenarioColor }}>
+                <div
+                  className="text-lg font-semibold tabular-nums"
+                  style={{ color: scenarioColor }}
+                >
                   {fiWithExtra?.years == null
                     ? "Never reaches target"
                     : fiWithExtra.years === 0
@@ -344,11 +395,7 @@ function Overview() {
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                  <XAxis
-                    dataKey="year"
-                    className="text-xs"
-                    stroke="currentColor"
-                  />
+                  <XAxis dataKey="year" className="text-xs" stroke="currentColor" />
                   <YAxis
                     tickFormatter={(v: number) =>
                       masked
@@ -369,7 +416,12 @@ function Overview() {
                     y={fi.target}
                     stroke="var(--primary)"
                     strokeDasharray="4 4"
-                    label={{ value: "Target", position: "insideTopRight", fill: "var(--primary)", fontSize: 12 }}
+                    label={{
+                      value: "Target",
+                      position: "insideTopRight",
+                      fill: "var(--primary)",
+                      fontSize: 12,
+                    }}
                   />
                   <Legend />
                   <Line
@@ -466,7 +518,12 @@ function MaskedMoneyField({
 }) {
   if (masked) {
     return (
-      <Input readOnly tabIndex={-1} value={MASK} className="text-right h-11 text-base w-full min-w-0" />
+      <Input
+        readOnly
+        tabIndex={-1}
+        value={MASK}
+        className="text-right h-11 text-base w-full min-w-0"
+      />
     );
   }
   return (

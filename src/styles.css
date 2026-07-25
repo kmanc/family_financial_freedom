@@ -102,9 +102,9 @@
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
   --income: oklch(0.62 0.15 145);
-  --expense: oklch(0.60 0.20 25);
-  --invest: oklch(0.55 0.20 300);
-  --savings: oklch(0.60 0.15 240);
+  --expense: oklch(0.6 0.2 25);
+  --invest: oklch(0.55 0.2 300);
+  --savings: oklch(0.6 0.15 240);
   --tax: oklch(0 0 0);
 }
 
@@ -143,9 +143,9 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.551 0.027 264.364);
   --income: oklch(0.72 0.17 145);
-  --expense: oklch(0.70 0.21 25);
-  --invest: oklch(0.68 0.20 300);
-  --savings: oklch(0.70 0.17 240);
+  --expense: oklch(0.7 0.21 25);
+  --invest: oklch(0.68 0.2 300);
+  --savings: oklch(0.7 0.17 240);
   --tax: oklch(0 0 0);
 }
 

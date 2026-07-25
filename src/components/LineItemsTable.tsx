@@ -55,7 +55,10 @@ export function LineItemsTable({
     onError: (e) => toast.error(e instanceof Error ? e.message : "Failed"),
   });
   const updM = useMutation({ mutationFn: update, onSuccess: invalidate });
-  const delM = useMutation({ mutationFn: (id: string) => del({ data: { id } }), onSuccess: invalidate });
+  const delM = useMutation({
+    mutationFn: (id: string) => del({ data: { id } }),
+    onSuccess: invalidate,
+  });
 
   const [newName, setNewName] = useState("");
 
@@ -142,10 +145,15 @@ function LineRow({
   return (
     <div className="px-3 py-3 flex gap-2 items-center min-w-0">
       {include401kToggle && (
-        <div className="w-8 shrink-0 flex justify-center" title="Include in 401(k) / RIPC eligible wages">
+        <div
+          className="w-8 shrink-0 flex justify-center"
+          title="Include in 401(k) / RIPC eligible wages"
+        >
           <Checkbox
             checked={count401k}
-            onCheckedChange={(checked) => onSave({ id: item.id, meta: { ...meta, count401k: checked === true } })}
+            onCheckedChange={(checked) =>
+              onSave({ id: item.id, meta: { ...meta, count401k: checked === true } })
+            }
           />
         </div>
       )}

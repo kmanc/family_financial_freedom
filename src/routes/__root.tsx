@@ -75,7 +75,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Family Finance — Path to Financial Freedom" },
-      { name: "description", content: "Private household tracker for income, taxes, investments, and time-to-financial-freedom." },
+      {
+        name: "description",
+        content:
+          "Private household tracker for income, taxes, investments, and time-to-financial-freedom.",
+      },
       { property: "og:title", content: "Family Finance" },
       { property: "og:description", content: "Track your household's path to financial freedom." },
       { property: "og:type", content: "website" },
