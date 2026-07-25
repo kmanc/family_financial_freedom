@@ -17,7 +17,6 @@ import { Route as AuthenticatedSavingsRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedOverviewRouteImport } from './routes/_authenticated/overview'
 import { Route as AuthenticatedInvestmentsRouteImport } from './routes/_authenticated/investments'
 import { Route as AuthenticatedIncomeRouteImport } from './routes/_authenticated/income'
-import { Route as AuthenticatedAssumptionsRouteImport } from './routes/_authenticated/assumptions'
 import { Route as AuthenticatedExpensesJointRouteImport } from './routes/_authenticated/expenses.joint'
 import { Route as AuthenticatedExpensesFixedRouteImport } from './routes/_authenticated/expenses.fixed'
 import { Route as AuthenticatedExpensesDiscretionaryRouteImport } from './routes/_authenticated/expenses.discretionary'
@@ -62,12 +61,6 @@ const AuthenticatedIncomeRoute = AuthenticatedIncomeRouteImport.update({
   path: '/income',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAssumptionsRoute =
-  AuthenticatedAssumptionsRouteImport.update({
-    id: '/assumptions',
-    path: '/assumptions',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedExpensesJointRoute =
   AuthenticatedExpensesJointRouteImport.update({
     id: '/expenses/joint',
@@ -90,7 +83,6 @@ const AuthenticatedExpensesDiscretionaryRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/assumptions': typeof AuthenticatedAssumptionsRoute
   '/income': typeof AuthenticatedIncomeRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
   '/overview': typeof AuthenticatedOverviewRoute
@@ -103,7 +95,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/assumptions': typeof AuthenticatedAssumptionsRoute
   '/income': typeof AuthenticatedIncomeRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
   '/overview': typeof AuthenticatedOverviewRoute
@@ -118,7 +109,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
-  '/_authenticated/assumptions': typeof AuthenticatedAssumptionsRoute
   '/_authenticated/income': typeof AuthenticatedIncomeRoute
   '/_authenticated/investments': typeof AuthenticatedInvestmentsRoute
   '/_authenticated/overview': typeof AuthenticatedOverviewRoute
@@ -133,7 +123,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
-    | '/assumptions'
     | '/income'
     | '/investments'
     | '/overview'
@@ -146,7 +135,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
-    | '/assumptions'
     | '/income'
     | '/investments'
     | '/overview'
@@ -160,7 +148,6 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
-    | '/_authenticated/assumptions'
     | '/_authenticated/income'
     | '/_authenticated/investments'
     | '/_authenticated/overview'
@@ -235,13 +222,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIncomeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/assumptions': {
-      id: '/_authenticated/assumptions'
-      path: '/assumptions'
-      fullPath: '/assumptions'
-      preLoaderRoute: typeof AuthenticatedAssumptionsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/expenses/joint': {
       id: '/_authenticated/expenses/joint'
       path: '/expenses/joint'
@@ -267,7 +247,6 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAssumptionsRoute: typeof AuthenticatedAssumptionsRoute
   AuthenticatedIncomeRoute: typeof AuthenticatedIncomeRoute
   AuthenticatedInvestmentsRoute: typeof AuthenticatedInvestmentsRoute
   AuthenticatedOverviewRoute: typeof AuthenticatedOverviewRoute
@@ -279,7 +258,6 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAssumptionsRoute: AuthenticatedAssumptionsRoute,
   AuthenticatedIncomeRoute: AuthenticatedIncomeRoute,
   AuthenticatedInvestmentsRoute: AuthenticatedInvestmentsRoute,
   AuthenticatedOverviewRoute: AuthenticatedOverviewRoute,

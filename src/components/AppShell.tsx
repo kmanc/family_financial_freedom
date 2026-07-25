@@ -26,7 +26,6 @@ import {
 
 const NAV = [
   { to: "/overview", label: "Overview" },
-  { to: "/assumptions", label: "Freedom" },
   { to: "/income", label: "Income" },
   { to: "/taxes", label: "Taxes" },
   { to: "/investments", label: "Investments" },
