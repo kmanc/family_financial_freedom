@@ -21,7 +21,9 @@ export function buildPersonSnapshots(people: Person[], items: LineItem[]): Perso
     const mine = items.filter((it) => it.person_id === p.id);
     const invItems = mine.filter((i) => i.category === "investment");
     const the401k = invItems.find((i) => (i.meta as { kind?: string } | null)?.kind === "401k");
-    const the401kPct = the401k ? Number((the401k.meta as { percent?: number } | null)?.percent ?? 0) : 0;
+    const the401kPct = the401k
+      ? Number((the401k.meta as { percent?: number } | null)?.percent ?? 0)
+      : 0;
     const isRipc = (name: string) => name.trim().toUpperCase() === "RIPC";
     const rothConv = invItems.filter((i) => isRipc(i.name));
     const rothAnnual = rothConv.reduce((s, i) => s + annualCentsFor(i.amount_cents, i.cadence), 0);
@@ -85,7 +87,8 @@ export function ripcCapAnnualCents(person: Person, items: LineItem[], taxYear: n
   const invItems = items.filter((i) => i.person_id === person.id && i.category === "investment");
   const the401k = invItems.find((i) => (i.meta as { kind?: string } | null)?.kind === "401k");
   const pct = the401k ? Number((the401k.meta as { percent?: number } | null)?.percent ?? 0) : 0;
-  const eligibleWages = salaryAnnual + dollarsFromCents(extra401kEligibleAnnualCents(person.id, items));
+  const eligibleWages =
+    salaryAnnual + dollarsFromCents(extra401kEligibleAnnualCents(person.id, items));
   const e401kUncapped = pct * eligibleWages;
   const e401k = Math.min(e401kUncapped, yr.retirement.elective401kLimit);
   const employerMatch = Math.min(pct, Number(person.employer_match_percent)) * eligibleWages;

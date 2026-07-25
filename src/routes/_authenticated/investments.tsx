@@ -40,8 +40,7 @@ function InvestmentsPage() {
         const annual = it.cadence === "monthly" ? it.amount_cents * 12 : it.amount_cents;
         const allowed = Math.max(0, Math.min(annual, remaining));
         if (allowed !== annual) {
-          const newCents =
-            it.cadence === "monthly" ? Math.round(allowed / 12) : allowed;
+          const newCents = it.cadence === "monthly" ? Math.round(allowed / 12) : allowed;
           updM.mutate({ data: { id: it.id, amount_cents: newCents } });
         }
         remaining = Math.max(0, remaining - allowed);
@@ -59,21 +58,25 @@ function InvestmentsPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Investments</h1>
         <p className="text-sm text-muted-foreground">
-          Tax year {yr.year}: 401(k) limit {formatCurrency(centsFromDollars(yr.retirement.elective401kLimit))},
-          §415(c) total {formatCurrency(centsFromDollars(yr.retirement.total415cLimit))}.
+          Tax year {yr.year}: 401(k) limit{" "}
+          {formatCurrency(centsFromDollars(yr.retirement.elective401kLimit))}, §415(c) total{" "}
+          {formatCurrency(centsFromDollars(yr.retirement.total415cLimit))}.
         </p>
         <p className="text-sm text-muted-foreground mt-1">
-          To log a <span className="font-medium text-foreground">Roth in-plan conversion</span>, add an
-          investment named <code className="px-1 py-0.5 rounded bg-muted text-foreground">RIPC</code> — it
-          will appear below as a % of salary, like the 401(k). The §415(c) cap (minus 401(k) + employer
-          match) is automatically enforced — if you enter a percent that exceeds the cap, the contribution
-          will be reduced.
+          To log a <span className="font-medium text-foreground">Roth in-plan conversion</span>, add
+          an investment named{" "}
+          <code className="px-1 py-0.5 rounded bg-muted text-foreground">RIPC</code> — it will
+          appear below as a % of salary, like the 401(k). The §415(c) cap (minus 401(k) + employer
+          match) is automatically enforced — if you enter a percent that exceeds the cap, the
+          contribution will be reduced.
         </p>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         {people.map((p) => {
           const mine = lineItems.filter((i) => i.person_id === p.id && i.category === "investment");
-          const the401kRaw = mine.find((i) => (i.meta as { kind?: string } | null)?.kind === "401k");
+          const the401kRaw = mine.find(
+            (i) => (i.meta as { kind?: string } | null)?.kind === "401k",
+          );
           const the401k = the401kRaw
             ? {
                 id: the401kRaw.id,
@@ -148,7 +151,12 @@ function FourOhOneK({
 }: {
   personId: string;
   eligibleWagesAnnualCents: number;
-  the401k?: { id: string; meta: Record<string, unknown>; amount_cents: number; cadence: "monthly" | "yearly" };
+  the401k?: {
+    id: string;
+    meta: Record<string, unknown>;
+    amount_cents: number;
+    cadence: "monthly" | "yearly";
+  };
   yrLimit: number;
 }) {
   const qc = useQueryClient();
@@ -227,7 +235,13 @@ function RipcRow({
   eligibleWagesAnnualCents,
   capAnnualCents,
 }: {
-  item: { id: string; name: string; amount_cents: number; cadence: "monthly" | "yearly"; meta: unknown };
+  item: {
+    id: string;
+    name: string;
+    amount_cents: number;
+    cadence: "monthly" | "yearly";
+    meta: unknown;
+  };
   eligibleWagesAnnualCents: number;
   capAnnualCents: number;
 }) {

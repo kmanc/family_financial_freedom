@@ -26,7 +26,6 @@ import {
 
 const NAV = [
   { to: "/overview", label: "Overview" },
-  { to: "/assumptions", label: "Freedom" },
   { to: "/income", label: "Income" },
   { to: "/taxes", label: "Taxes" },
   { to: "/investments", label: "Investments" },
@@ -220,9 +219,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Change password</DialogTitle>
-            <DialogDescription>
-              Enter a new password (at least 8 characters).
-            </DialogDescription>
+            <DialogDescription>Enter a new password (at least 8 characters).</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1">

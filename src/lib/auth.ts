@@ -13,7 +13,8 @@ export const SESSION_COOKIE = "session";
 // OWASP-minimum parameters instead of trusting the bare default.
 export const hashPassword = (password: string) =>
   Bun.password.hash(password, { algorithm: "argon2id", memoryCost: 19456, timeCost: 2 });
-export const verifyPassword = (password: string, hash: string) => Bun.password.verify(password, hash);
+export const verifyPassword = (password: string, hash: string) =>
+  Bun.password.verify(password, hash);
 
 export function assertValidPassword(password: string) {
   if (password.length < MIN_PASSWORD_LENGTH) {

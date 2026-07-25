@@ -3,8 +3,7 @@
 export const centsFromDollars = (dollars: number): number =>
   Math.round((Number(dollars) || 0) * 100);
 
-export const dollarsFromCents = (cents: number): number =>
-  (Number(cents) || 0) / 100;
+export const dollarsFromCents = (cents: number): number => (Number(cents) || 0) / 100;
 
 export const formatCurrency = (cents: number, opts: Intl.NumberFormatOptions = {}): string => {
   return new Intl.NumberFormat("en-US", {
@@ -36,14 +35,14 @@ export const formatWithCommas = (v: string): string => {
   const cleanInt = (intRaw || "").replace(/[^0-9]/g, "");
   const withCommas = cleanInt.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   const out =
-    decRaw !== undefined
-      ? `${withCommas || "0"}.${decRaw.replace(/[^0-9]/g, "")}`
-      : withCommas;
+    decRaw !== undefined ? `${withCommas || "0"}.${decRaw.replace(/[^0-9]/g, "")}` : withCommas;
   return negative ? `-${out}` : out;
 };
 
 export const parseNumberString = (v: string): number => {
-  const cleaned = String(v ?? "").replace(/,/g, "").trim();
+  const cleaned = String(v ?? "")
+    .replace(/,/g, "")
+    .trim();
   if (cleaned === "" || cleaned === "-" || cleaned === ".") return 0;
   const n = Number(cleaned);
   return Number.isFinite(n) ? n : 0;

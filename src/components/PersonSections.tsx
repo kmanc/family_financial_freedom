@@ -20,7 +20,12 @@ export function PersonSections({
     return (
       <div className="space-y-4">
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        <LineItemsTable category={category} personId={null} items={items} namePlaceholder="e.g. Rent, Groceries" />
+        <LineItemsTable
+          category={category}
+          personId={null}
+          items={items}
+          namePlaceholder="e.g. Rent, Groceries"
+        />
       </div>
     );
   }
@@ -37,7 +42,12 @@ export function PersonSections({
                 <CardTitle>{p.name}</CardTitle>
               </CardHeader>
               <CardContent>
-                <LineItemsTable category={category} personId={p.id} items={items} namePlaceholder="Item" />
+                <LineItemsTable
+                  category={category}
+                  personId={p.id}
+                  items={items}
+                  namePlaceholder="Item"
+                />
               </CardContent>
             </Card>
           );

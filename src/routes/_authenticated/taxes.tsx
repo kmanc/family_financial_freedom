@@ -53,7 +53,9 @@ function TaxesPage() {
           <p className="text-sm text-muted-foreground">
             {filing === "mfj" ? "Married Filing Jointly" : "Single"} · Standard deduction{" "}
             {formatCurrency(
-              centsFromDollars(filing === "mfj" ? yr.standardDeduction.mfj : yr.standardDeduction.single),
+              centsFromDollars(
+                filing === "mfj" ? yr.standardDeduction.mfj : yr.standardDeduction.single,
+              ),
             )}{" "}
             · Data source: bundled ({yr.year})
           </p>
@@ -82,7 +84,9 @@ function TaxesPage() {
             <Card key={p.id}>
               <CardHeader>
                 <CardTitle>{p.name}</CardTitle>
-                <CardDescription>Federal, Social Security, and Medicare auto-computed from income & 401(k).</CardDescription>
+                <CardDescription>
+                  Federal, Social Security, and Medicare auto-computed from income & 401(k).
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-1 text-sm">
                 <StateRateInput
@@ -95,14 +99,21 @@ function TaxesPage() {
                 {r.additionalMedicare > 0 && (
                   <Row label="Additional Medicare (0.9%)" value={r.additionalMedicare} />
                 )}
-                <Row label={`State (${(Number(p.state_tax_rate) * 100).toFixed(2)}%)`} value={r.state} />
+                <Row
+                  label={`State (${(Number(p.state_tax_rate) * 100).toFixed(2)}%)`}
+                  value={r.state}
+                />
                 <div className="border-t pt-2 mt-2 flex justify-between font-medium">
                   <span>Total</span>
-                  <span className="tabular-nums">{formatCurrency(centsFromDollars(r.total))}/year</span>
+                  <span className="tabular-nums">
+                    {formatCurrency(centsFromDollars(r.total))}/year
+                  </span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Net (after tax + 401k)</span>
-                  <span className="tabular-nums">{formatCurrency(centsFromDollars(r.netIncome))}/year</span>
+                  <span className="tabular-nums">
+                    {formatCurrency(centsFromDollars(r.netIncome))}/year
+                  </span>
                 </div>
               </CardContent>
             </Card>
@@ -134,7 +145,9 @@ function TaxesPage() {
                     className={`grid grid-cols-2 px-4 py-2 text-sm ${idx % 2 === 0 ? "bg-background" : "bg-muted/30"}`}
                   >
                     <div className="tabular-nums">{range}</div>
-                    <div className="text-right tabular-nums font-medium">{(b.rate * 100).toFixed(2)}%</div>
+                    <div className="text-right tabular-nums font-medium">
+                      {(b.rate * 100).toFixed(2)}%
+                    </div>
                   </div>
                 );
               })}

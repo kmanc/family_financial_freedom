@@ -28,7 +28,11 @@ export const signup = createServerFn({ method: "POST" })
     }
     const id = randomUUID();
     const password_hash = await hashPassword(data.password);
-    db.query("INSERT INTO users (id, email, password_hash) VALUES (?, ?, ?)").run(id, data.email, password_hash);
+    db.query("INSERT INTO users (id, email, password_hash) VALUES (?, ?, ?)").run(
+      id,
+      data.email,
+      password_hash,
+    );
     const { token, expiresAt } = createSession(id);
     setCookie(SESSION_COOKIE, token, { ...COOKIE_OPTS, expires: expiresAt });
     return { id, email: data.email };
@@ -37,9 +41,9 @@ export const signup = createServerFn({ method: "POST" })
 export const login = createServerFn({ method: "POST" })
   .inputValidator((d: { email: string; password: string }) => d)
   .handler(async ({ data }) => {
-    const user = db.query("SELECT id, password_hash FROM users WHERE email = ?").get(data.email) as
-      | { id: string; password_hash: string }
-      | null;
+    const user = db
+      .query("SELECT id, password_hash FROM users WHERE email = ?")
+      .get(data.email) as { id: string; password_hash: string } | null;
     if (!user || !(await verifyPassword(data.password, user.password_hash))) {
       throw new Error("Invalid email or password");
     }

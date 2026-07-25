@@ -7,17 +7,17 @@ export interface PersonSnapshot {
   id: string;
   name: string;
   grossAnnual: number;
-  stateRate: number;                    // decimal, e.g. 0.05
-  employer401kMatchPct: number;         // decimal of salary employer contributes when maxed
-  employer401kMatchLimitPct: number;    // decimal of salary the employee must contribute to get full match
-  employee401kPct: number;              // decimal of salary employee contributes pre-tax
-  rothInPlanAnnual: number;             // dollars/year of Roth in-plan conversion (after-tax → Roth)
-  otherInvestmentsAnnual: number;       // taxable / brokerage / etc
+  stateRate: number; // decimal, e.g. 0.05
+  employer401kMatchPct: number; // decimal of salary employer contributes when maxed
+  employer401kMatchLimitPct: number; // decimal of salary the employee must contribute to get full match
+  employee401kPct: number; // decimal of salary employee contributes pre-tax
+  rothInPlanAnnual: number; // dollars/year of Roth in-plan conversion (after-tax → Roth)
+  otherInvestmentsAnnual: number; // taxable / brokerage / etc
   savingsAnnual: number;
   fixedExpensesAnnual: number;
   discretionaryExpensesAnnual: number;
-  extraIncomeAnnual: number;            // side income, taxed like regular income
-  extra401kEligibleAnnual: number;      // subset of extraIncomeAnnual opted into 401(k)/RIPC eligible wages
+  extraIncomeAnnual: number; // side income, taxed like regular income
+  extra401kEligibleAnnual: number; // subset of extraIncomeAnnual opted into 401(k)/RIPC eligible wages
 }
 
 export interface PersonTax {
@@ -36,7 +36,10 @@ export interface PersonTax {
   rothInPlanCap: number;
 }
 
-export function progressiveTax(taxable: number, brackets: TaxYearData["brackets"]["single"]): number {
+export function progressiveTax(
+  taxable: number,
+  brackets: TaxYearData["brackets"]["single"],
+): number {
   if (taxable <= 0) return 0;
   let tax = 0;
   let prev = 0;
@@ -67,8 +70,7 @@ export function computePersonTaxes(
 
     // Employer match: employer contributes up to matchPct of eligible wages,
     // matching dollar-for-dollar what the employee contributes.
-    const employerMatch =
-      Math.min(p.employee401kPct, p.employer401kMatchPct) * eligibleWages;
+    const employerMatch = Math.min(p.employee401kPct, p.employer401kMatchPct) * eligibleWages;
 
     // Roth in-plan: capped by 415(c) - elective - employer match
     const rothCap = Math.max(0, data.retirement.total415cLimit - e401k - employerMatch);
@@ -95,7 +97,9 @@ export function computePersonTaxes(
   // Additional Medicare threshold: for MFJ, on combined wages
   const combinedWages = perPerson.reduce((s, r) => s + r.gross, 0);
   const addlThreshold =
-    filing === "mfj" ? data.medicare.additionalThreshold.mfj : data.medicare.additionalThreshold.single;
+    filing === "mfj"
+      ? data.medicare.additionalThreshold.mfj
+      : data.medicare.additionalThreshold.single;
   const totalAdditionalMedicare =
     Math.max(0, combinedWages - addlThreshold) * data.medicare.additionalRate;
 
